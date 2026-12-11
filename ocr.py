@@ -11,7 +11,7 @@ from PIL import Image
 #   microsoft/trocr-small-handwritten : faster, lighter, less accurate
 #   microsoft/trocr-large-handwritten : usually more accurate, slow on CPU
 # Do not use the "-printed" or "-stage1" checkpoints for handwriting.
-MODEL_NAME = "microsoft/trocr-base-handwritten"
+MODEL_NAME = "microsoft/trocr-large-handwritten"
 LOW_CONFIDENCE = 0.75  # a starting guess: tune it on your own pages
 
 _model_cache = {}
@@ -141,8 +141,9 @@ def merge_lines(items):
                 previous_edge = edge
                 continue
             wrapped = (previous_edge >= 0.85 * widest
-                       and last[-1] not in ".:!?"
+                       and last[-1] not in ".:!?)"
                        and text[0].islower()
+                       and not re.match(r"[\w ]{1,20}:", last)
                        and not re.match(r"[\w ]{1,20}:", text))  # keep "Label:" lines
             if wrapped:
                 merged[-1] = last + " " + text
